@@ -221,6 +221,16 @@ bool NETGENPlugin_NETGEN_2D_Remote::Compute(SMESH_Mesh&         aMesh,
 
 
   std::string s_program="python3";
+#if defined(__APPLE__)
+  // macOS: if SALOME's Python is not first in PATH, "python3" is /usr/bin/python3,
+  // which is protected by SIP (DYLD_* removed) and does not know SALOME modules
+  if ( const char* pyRoot = std::getenv("PYTHON_ROOT_DIR") )
+  {
+    fs::path py = fs::path( pyRoot ) / fs::path("bin") / fs::path("python3");
+    if ( fs::exists( py ))
+      s_program = py.string();
+  }
+#endif
   std::list<std::string> params;
   params.push_back(mesher_launcher.string());
   params.push_back("NETGEN2D");
